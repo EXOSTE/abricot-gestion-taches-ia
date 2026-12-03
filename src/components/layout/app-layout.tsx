@@ -50,12 +50,9 @@ export function AppLayout({ title, children }: AppLayoutProps) {
 
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <Link
-            href="/dashboard"
-            className={styles.logoLink}
-            aria-label="Abricot, tableau de bord"
-          >
-            <Logo alt="" />
+          <Link href="/dashboard" className={styles.logoLink}>
+            {/* Le texte alternatif de l'image donne le nom du lien (exigé par AChecker) */}
+            <Logo alt="Abricot, tableau de bord" />
           </Link>
 
           <nav aria-label="Navigation principale" className={styles.nav}>

@@ -155,16 +155,17 @@ export function TaskFormModal({
           <legend>Statut :</legend>
           <div className={styles.statusOptions}>
             {STATUS_ORDER.map((value) => (
-              <label key={value} className={`${styles.statusOption} ${styles[value]}`}>
+              <div key={value} className={`${styles.statusOption} ${styles[value]}`}>
                 <input
+                  id={`${id}-status-${value}`}
                   type="radio"
                   name={`${id}-status`}
                   value={value}
                   checked={status === value}
                   onChange={() => setStatus(value)}
                 />
-                <span>{STATUS_LABELS[value]}</span>
-              </label>
+                <label htmlFor={`${id}-status-${value}`}>{STATUS_LABELS[value]}</label>
+              </div>
             ))}
           </div>
         </fieldset>

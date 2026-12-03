@@ -52,34 +52,35 @@
   cursor: pointer;
 }
 
-.statusOption span {
+.statusOption label {
   display: inline-block;
   padding: 3px 16px;
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
   font-size: 0.875rem;
+  cursor: pointer;
 }
 
-.statusOption input:checked + span {
+.statusOption input:checked + label {
   border-color: currentColor;
   font-weight: 600;
 }
 
-.statusOption input:focus-visible + span {
+.statusOption input:focus-visible + label {
   box-shadow: var(--focus-ring);
 }
 
-.TODO span {
+.TODO label {
   background: var(--color-todo-bg);
   color: var(--color-todo-text);
 }
 
-.IN_PROGRESS span {
+.IN_PROGRESS label {
   background: var(--color-progress-bg);
   color: var(--color-progress-text);
 }
 
-.DONE span {
+.DONE label {
   background: var(--color-done-bg);
   color: var(--color-done-text);
 }

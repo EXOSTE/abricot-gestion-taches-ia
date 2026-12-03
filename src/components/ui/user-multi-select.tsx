@@ -137,17 +137,19 @@ export function UserMultiSelect({
             </p>
           )}
           {visibleOptions.map((user) => (
-            <label key={user.id} className={styles.option}>
+            // Label relié explicitement à la case (for/id), comme l'exige AChecker
+            <div key={user.id} className={styles.option}>
               <input
+                id={`${id}-user-${user.id}`}
                 type="checkbox"
                 checked={selectedIds.has(user.id)}
                 onChange={() => toggleUser(user)}
               />
-              <Avatar user={user} labelled={false} />
-              <span>
+              <label htmlFor={`${id}-user-${user.id}`}>
+                <Avatar user={user} labelled={false} />
                 {getDisplayName(user)} <span className={styles.email}>{user.email}</span>
-              </span>
-            </label>
+              </label>
+            </div>
           ))}
         </fieldset>
       </div>

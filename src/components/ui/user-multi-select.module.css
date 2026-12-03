@@ -57,6 +57,14 @@
   cursor: pointer;
 }
 
+.option label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
 .option:hover {
   background: var(--color-grey-50);
 }

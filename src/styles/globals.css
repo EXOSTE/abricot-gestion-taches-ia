@@ -1,0 +1,296 @@
+/* =========================================================================
+   Styles globaux d'Abricot
+   - Variables (« design tokens ») reprises des styles de la maquette Figma
+   - Remise à zéro légère + classes utilitaires partagées (boutons, champs…)
+   Les styles propres à chaque composant sont dans des CSS Modules.
+   ========================================================================= */
+
+:root {
+  /* Couleurs « Brand » */
+  --color-orange-main: #ff8b42;
+  --color-orange-light: #ffe8d9;
+  --color-orange-dark: #d3590b; /* logo, grands titres, barres de progression */
+  /* Variante plus foncée pour les petits textes et boutons : contraste AA (≥ 4,5:1) */
+  --color-orange-text: #ae4807;
+
+  /* Couleurs « Neutral » */
+  --color-grey-950: #0f0f0f;
+  --color-grey-800: #1f1f1f;
+  --color-grey-600: #5b6170; /* #6b7280 dans la maquette, assombri pour le contraste AA */
+  --color-grey-400: #9ca3af;
+  --color-grey-200: #e5e7eb;
+  --color-grey-100: #f3f4f6;
+  --color-grey-50: #f9fafb;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Couleurs « System » (statuts des tâches) */
+  --color-todo-text: #c81e1e; /* #EF4444 dans la maquette, assombri pour le contraste AA */
+  --color-todo-bg: #ffe0e0;
+  --color-progress-text: #8f5a00; /* #E08D00 dans la maquette, assombri pour le contraste AA */
+  --color-progress-bg: #fff0d7;
+  --color-done-text: #187a3f; /* #27AE60 dans la maquette, assombri pour le contraste AA */
+  --color-done-bg: #f1fff7;
+  --color-error: #c81e1e;
+
+  /* Typographies (injectées par next/font dans _app.tsx) */
+  --font-heading: var(--font-manrope, "Manrope"), system-ui, sans-serif;
+  --font-body: var(--font-inter, "Inter"), system-ui, sans-serif;
+
+  /* Rayons, ombres, largeur de contenu */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --shadow-header: 0 2px 6px rgba(0, 0, 0, 0.04);
+  --content-width: 1240px;
+  --focus-ring: 0 0 0 3px var(--color-orange-main);
+}
+
+/* ---------- Remise à zéro ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-black);
+  background: var(--color-grey-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Focus clavier toujours visible (critère WCAG 2.4.7) */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Lien d'évitement : apparaît au premier Tab pour sauter la navigation */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 12px 20px;
+  background: var(--color-grey-950);
+  color: var(--color-white);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ---------- Titres ---------- */
+.heading-page {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* ---------- Boutons (composants « Label » de la maquette) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.btn--dark {
+  background: var(--color-grey-800);
+  color: var(--color-white);
+}
+
+.btn--dark:hover {
+  background: var(--color-grey-950);
+}
+
+.btn--orange {
+  background: var(--color-orange-text);
+  color: var(--color-white);
+}
+
+.btn--orange:hover {
+  background: #8f3b05;
+}
+
+.btn--outline {
+  background: var(--color-white);
+  border-color: var(--color-orange-text);
+  color: var(--color-orange-text);
+}
+
+.btn--outline:hover {
+  background: var(--color-orange-light);
+}
+
+/* État désactivé de la maquette (gris clair) */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--color-grey-200);
+  border-color: transparent;
+  color: var(--color-grey-600);
+  cursor: not-allowed;
+}
+
+.btn--small {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 0.875rem;
+}
+
+/* ---------- Liens texte ---------- */
+.link {
+  color: var(--color-orange-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* ---------- Champs de formulaire ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field__label {
+  font-size: 0.875rem;
+  color: var(--color-black);
+}
+
+.field__input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+textarea.field__input {
+  min-height: 52px;
+  padding-top: 15px;
+  padding-bottom: 15px;
+  resize: vertical;
+}
+
+.field__input::placeholder {
+  color: var(--color-grey-600);
+}
+
+.field__input:focus-visible {
+  border-color: var(--color-orange-text);
+  border-radius: var(--radius-sm);
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.field__error {
+  font-size: 0.8125rem;
+  color: var(--color-error);
+}
+
+.form-error {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-todo-bg);
+  color: var(--color-error);
+  font-size: 0.875rem;
+}
+
+/* ---------- Cartes blanches ---------- */
+.panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-lg);
+}
+
+/* Respect de la préférence « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

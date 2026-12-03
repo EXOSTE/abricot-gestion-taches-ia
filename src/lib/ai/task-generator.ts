@@ -134,7 +134,7 @@ export function parseGeneratedTasks(rawAnswer: string): GeneratedTask[] {
           typeof item === "object" && item !== null && typeof item.title === "string",
       )
       .map((item) => ({
-        // Limites alignées sur la validation du backend
+        // Limites volontairement plus courtes que celles du backend (200 et 1000 caractères) : des tâches concises
         title: item.title.trim().slice(0, 100),
         description:
           typeof item.description === "string"

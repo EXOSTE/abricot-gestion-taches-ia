@@ -1,0 +1,28 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.TODO {
+  background: var(--color-todo-bg);
+  color: var(--color-todo-text);
+}
+
+.IN_PROGRESS {
+  background: var(--color-progress-bg);
+  color: var(--color-progress-text);
+}
+
+.DONE {
+  background: var(--color-done-bg);
+  color: var(--color-done-text);
+}
+
+.CANCELLED {
+  background: var(--color-grey-100);
+  color: var(--color-grey-600);
+}

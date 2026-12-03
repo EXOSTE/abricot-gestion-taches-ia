@@ -1,0 +1,18 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.submit {
+  align-self: center;
+  width: 100%;
+  max-width: 249px;
+  margin-top: 6px;
+}
+
+.helper {
+  align-self: center;
+  font-size: 0.875rem;
+  text-align: center;
+}

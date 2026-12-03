@@ -1,0 +1,78 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.placeholder {
+  color: var(--color-grey-600);
+}
+
+.value {
+  color: var(--color-black);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.search {
+  min-height: 42px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--color-grey-50);
+}
+
+.option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-orange-text);
+}
+
+.email {
+  color: var(--color-grey-600);
+}
+
+.empty {
+  padding: 8px;
+  font-size: 0.875rem;
+  color: var(--color-grey-600);
+}

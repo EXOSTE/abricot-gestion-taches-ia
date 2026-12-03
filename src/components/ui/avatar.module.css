@@ -1,0 +1,44 @@
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.sm {
+  width: 27px;
+  height: 27px;
+  font-size: 0.625rem;
+  border: 2px solid var(--color-white);
+}
+
+.md {
+  width: 40px;
+  height: 40px;
+  font-size: 0.75rem;
+}
+
+.lg {
+  width: 65px;
+  height: 65px;
+  font-size: 0.875rem;
+}
+
+.orange {
+  background: var(--color-orange-light);
+  color: var(--color-black);
+}
+
+.grey {
+  background: var(--color-grey-200);
+  color: var(--color-black);
+}
+
+/* Avatar de l'en-tête quand on est sur « Mon compte » */
+.strong {
+  background: var(--color-orange-text);
+  color: var(--color-white);
+}

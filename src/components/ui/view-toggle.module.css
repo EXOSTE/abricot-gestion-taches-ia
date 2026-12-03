@@ -1,0 +1,22 @@
+.group {
+  display: flex;
+  gap: 10px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-orange-text);
+  font-size: 0.875rem;
+}
+
+.button:hover,
+.active {
+  background: var(--color-orange-light);
+}

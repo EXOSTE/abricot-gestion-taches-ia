@@ -1,0 +1,100 @@
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 24px 39px;
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-lg);
+}
+
+/* Vue liste : texte à gauche, badge et bouton alignés à droite */
+.wide {
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "head head"
+    "desc link"
+    "meta link";
+}
+
+.compact {
+  grid-template-areas:
+    "head"
+    "desc"
+    "meta"
+    "link";
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.description {
+  grid-area: desc;
+  font-size: 0.875rem;
+  color: var(--color-grey-600);
+}
+
+.meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 26px;
+  font-size: 0.75rem;
+  color: var(--color-grey-600);
+}
+
+.meta li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Séparateur vertical entre les informations, comme dans la maquette */
+.meta li:not(:last-child)::after {
+  content: "";
+  width: 1px;
+  height: 10px;
+  margin: 0 12px 0 6px;
+  background: var(--color-grey-600);
+}
+
+.link {
+  grid-area: link;
+  align-self: end;
+  justify-self: start;
+  min-width: 121px;
+}
+
+.compact .link {
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 20px;
+  }
+
+  .wide {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "head"
+      "desc"
+      "meta"
+      "link";
+  }
+
+  .wide .link {
+    margin-top: 12px;
+  }
+}

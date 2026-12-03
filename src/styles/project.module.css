@@ -1,0 +1,215 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0 -68px 50px;
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 57px;
+  height: 57px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+.headerText {
+  flex: 1;
+  min-width: 240px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.description {
+  margin-top: 14px;
+  font-size: 1.125rem;
+  color: var(--color-grey-600);
+}
+
+.headerActions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Bandeau des contributeurs */
+.contributors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 -60px 34px -60px;
+  padding: 20px 50px;
+  border-radius: var(--radius-md);
+  background: var(--color-grey-100);
+}
+
+.contributorsTitle {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.muted {
+  margin-left: 4px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: var(--color-grey-600);
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chip,
+.ownerChip {
+  padding: 3px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+}
+
+.chip {
+  background: var(--color-grey-200);
+  color: var(--color-grey-600);
+}
+
+.ownerChip {
+  background: var(--color-orange-light);
+  color: var(--color-orange-text);
+}
+
+/* Panneau des tâches */
+.tasksPanel {
+  margin: 0 -60px;
+  padding: 40px 59px 40px;
+}
+
+.tasksHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 41px;
+}
+
+.tasksTitle {
+  flex: 1;
+  min-width: 160px;
+}
+
+.sectionTitle {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.tasksTitle .muted {
+  margin: 8px 0 0;
+}
+
+.filter select {
+  min-width: 152px;
+  min-height: 63px;
+  padding: 0 31px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.search {
+  position: relative;
+  width: 283px;
+  max-width: 100%;
+}
+
+.search input {
+  min-height: 63px;
+  padding: 0 52px 0 31px;
+  border-radius: var(--radius-md);
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  right: 31px;
+  transform: translateY(-50%);
+  color: var(--color-grey-600);
+  pointer-events: none;
+}
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin: 0 40px;
+}
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.dayTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 40px 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-orange-text);
+}
+
+.empty {
+  color: var(--color-grey-600);
+}
+
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* En dessous de 1440 px, on supprime les débords négatifs de la maquette */
+@media (max-width: 1400px) {
+  .header,
+  .contributors,
+  .tasksPanel {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .taskList,
+  .dayTitle {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .contributors {
+    padding: 20px;
+  }
+
+  .tasksPanel {
+    padding: 24px 16px;
+  }
+}

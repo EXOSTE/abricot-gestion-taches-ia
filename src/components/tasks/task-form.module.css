@@ -1,0 +1,85 @@
+/* Styles partagés par les formulaires en modale (tâche, projet) */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.requiredHint {
+  margin-bottom: -8px;
+  font-size: 0.75rem;
+  color: var(--color-grey-600);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dateInput {
+  color-scheme: light;
+}
+
+/* Statut : boutons radio présentés comme les badges de la maquette */
+.statusGroup {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.statusGroup legend {
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+}
+
+.statusOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.statusOption {
+  position: relative;
+}
+
+.statusOption input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.statusOption span {
+  display: inline-block;
+  padding: 3px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+}
+
+.statusOption input:checked + span {
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.statusOption input:focus-visible + span {
+  box-shadow: var(--focus-ring);
+}
+
+.TODO span {
+  background: var(--color-todo-bg);
+  color: var(--color-todo-text);
+}
+
+.IN_PROGRESS span {
+  background: var(--color-progress-bg);
+  color: var(--color-progress-text);
+}
+
+.DONE span {
+  background: var(--color-done-bg);
+  color: var(--color-done-text);
+}

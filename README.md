@@ -1,7 +1,7 @@
 # Abricot — Front-end du SaaS de gestion de projets boosté à l'IA
 
 Interface Next.js (TypeScript) de l'application **Abricot** : gestion de projets et de tâches
-collaboratives, avec génération automatique de tâches par IA (RAG LlamaIndex.TS + Mistral).
+collaboratives, avec génération automatique de tâches par IA (RAG LlamaIndex.TS + Google Gemini).
 
 > Projet OpenClassrooms — Option B : « Développez un SaaS de gestion de tâches boosté à l'IA ».
 
@@ -24,8 +24,8 @@ collaboratives, avec génération automatique de tâches par IA (RAG LlamaIndex.
 - Node.js 20.9 ou plus récent
 - Le [backend Abricot](https://github.com/OpenClassrooms-Student-Center/dev-react-P10) lancé
   sur `http://localhost:8000`
-- Une clé API [Mistral](https://console.mistral.ai) avec un plan actif (le plan gratuit
-  « Experiment » suffit)
+- Une clé API [Google Gemini](https://aistudio.google.com/apikey), gratuite et sans carte
+  bancaire (ou une clé [Mistral](https://console.mistral.ai) avec du crédit prépayé, voir plus bas)
 
 ## Installation
 
@@ -47,19 +47,19 @@ npm run dev                 # http://localhost:8000
 ```bash
 git clone <url-de-ce-depot> abricot-frontend
 cd abricot-frontend
-cp .env.example .env.local  # puis renseigner MISTRAL_API_KEY
+cp .env.example .env.local  # puis renseigner GEMINI_API_KEY
 npm install
 ```
 
 Le front-end tourne sur le **port 8001**, l'une des origines autorisées par le backend.
 
-| Commande         | Rôle                                         |
-| ---------------- | -------------------------------------------- |
+| Commande         | Rôle                                             |
+| ---------------- | ------------------------------------------------ |
 | `npm run dev`    | serveur de développement (http://localhost:8001) |
-| `npm run build`  | build de production                          |
-| `npm start`      | serveur de production (http://localhost:8001) |
-| `npm run lint`   | ESLint                                       |
-| `npm run format` | Prettier                                     |
+| `npm run build`  | build de production                              |
+| `npm start`      | serveur de production (http://localhost:8001)    |
+| `npm run lint`   | ESLint                                           |
+| `npm run format` | Prettier                                         |
 
 Compte de démonstration : `alice@example.com` / `P@ssword123`.
 
@@ -97,16 +97,32 @@ src/
 ### Génération de tâches par IA (RAG)
 
 Le pipeline (`src/lib/ai/task-generator.ts`) s'exécute **uniquement côté serveur**, dans
-l'API route `/api/ai/generate-tasks` : la clé Mistral n'est jamais envoyée au navigateur.
+l'API route `/api/ai/generate-tasks` : la clé API n'est jamais envoyée au navigateur.
 
 1. **Chargement** : les tâches existantes du projet deviennent des `Document` LlamaIndex.
-2. **Indexation** : elles sont vectorisées (`mistral-embed`) dans un `VectorStoreIndex` en mémoire.
+2. **Indexation** : elles sont vectorisées (`gemini-embedding-001`) dans un `VectorStoreIndex`
+   en mémoire.
 3. **Récupération** : les 5 tâches les plus proches du prompt sont retrouvées.
-4. **Génération** : `mistral-small-latest` reçoit le prompt et ce contexte, et répond en JSON,
+4. **Génération** : `gemini-3.5-flash-lite` reçoit le prompt et ce contexte, et répond en JSON,
    validé et nettoyé avant d'être renvoyé.
 
-Gestion des erreurs : clé absente, quota dépassé ou abonnement manquant (402/429), clé
-invalide, service indisponible, délai dépassé (45 s), réponse inexploitable.
+Gestion des erreurs : clé absente, quota dépassé (402/429), clé invalide, service indisponible
+(une relance automatique en cas d'erreur passagère), délai dépassé (45 s), réponse inexploitable.
+La cause d'origine est journalisée côté serveur, jamais renvoyée au navigateur.
+
+#### Choix du fournisseur d'IA
+
+Le cours recommande Mistral, « mais libre à vous d'utiliser le LLM de votre choix ».
+Depuis novembre 2026, l'API Mistral n'est plus incluse dans le plan gratuit : elle demande
+un crédit prépayé (sinon erreur 402 `billing_no_api_budget_configured`). Le projet utilise
+donc **Google Gemini**, qui propose une offre gratuite officielle, via le client LlamaIndex.TS.
+
+Le fournisseur se choisit avec la variable `AI_PROVIDER` (`src/lib/ai/providers.ts`) :
+`gemini` (par défaut) ou `mistral` (`mistral-small-latest` + `mistral-embed`, avec
+`MISTRAL_API_KEY`). Le reste de la RAG est identique.
+
+Avec l'offre gratuite, Google peut utiliser les requêtes pour améliorer ses modèles :
+à réserver à des données de démonstration.
 
 ### Accessibilité (WCAG 2.1 AA)
 
@@ -123,8 +139,9 @@ invalide, service indisponible, délai dépassé (45 s), réponse inexploitable.
 | Librairie             | Pourquoi                                                                  |
 | --------------------- | ------------------------------------------------------------------------- |
 | `next`, `react`       | framework imposé par les spécifications                                   |
-| `llamaindex`          | framework de RAG imposé (Document, VectorStoreIndex, retriever)          |
-| `@llamaindex/mistral` | client Mistral (LLM + embeddings) de LlamaIndex.TS                        |
+| `llamaindex`          | framework de RAG imposé (Document, VectorStoreIndex, retriever)           |
+| `@llamaindex/google`  | client Gemini (LLM + embeddings) de LlamaIndex.TS, fournisseur par défaut |
+| `@llamaindex/mistral` | client Mistral de LlamaIndex.TS, utilisable avec `AI_PROVIDER=mistral`    |
 | `cookie`              | sérialiser le cookie httpOnly (exemple de la doc d'authentification Next) |
 | `eslint`, `prettier`  | qualité et formatage du code                                              |
 
@@ -133,7 +150,11 @@ multiple sont écrites à la main pour maîtriser leur accessibilité.
 Les styles utilisent des **CSS Modules** et des variables CSS reprises de la maquette.
 
 Versions épinglées : `cookie@1.1.1` (la v2 a renommé `serialize`/`parse` utilisés par la
-documentation Next), `llamaindex@0.12.1` et `@llamaindex/mistral@0.1.23`.
+documentation Next), `llamaindex@0.12.1`, `@llamaindex/google@0.4.1` et
+`@llamaindex/mistral@0.1.23` (ces deux clients sont marqués « deprecated » sur npm depuis
+mars 2026, mais restent ceux documentés par LlamaIndex.TS et compatibles avec cette version).
+La liste de modèles intégrée à `@llamaindex/google` date de mars 2026 : les modèles récents
+(`gemini-3.5-flash-lite`, `gemini-embedding-001`) sont donc indiqués explicitement.
 
 ## Écarts avec les spécifications ou la maquette
 

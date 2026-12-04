@@ -1,18 +1,20 @@
 /**
- * Génération automatique de tâches par IA — pipeline RAG avec LlamaIndex.TS + Mistral.
- * Ce module ne s'exécute QUE côté serveur (API route) : la clé Mistral n'atteint jamais le navigateur.
+ * Génération automatique de tâches par IA — pipeline RAG avec LlamaIndex.TS.
+ * Le fournisseur (Gemini par défaut, ou Mistral) est choisi dans providers.ts.
+ * Ce module ne s'exécute QUE côté serveur (API route) : la clé API n'atteint jamais le navigateur.
  *
  * Les 4 étapes de la RAG (Retrieval Augmented Generation), isolées pour être testées une à une :
  *  1. Chargement  : les tâches existantes du projet deviennent des « Documents » LlamaIndex ;
- *  2. Indexation  : chaque document est transformé en vecteur (embedding mistral-embed)
+ *  2. Indexation  : chaque document est transformé en vecteur (modèle d'embedding)
  *                   et rangé dans un index vectoriel en mémoire ;
  *  3. Récupération: on retrouve les tâches les plus proches (sens) du prompt de l'utilisateur ;
  *  4. Génération  : le LLM reçoit le prompt + ces tâches similaires en contexte et renvoie
  *                   une liste de nouvelles tâches au format JSON.
  */
 import { Document, Settings, VectorStoreIndex, MetadataMode } from "llamaindex";
-import { MistralAI, MistralAIEmbedding } from "@llamaindex/mistral";
+import type { BaseEmbedding } from "@llamaindex/core/embeddings";
 import type { GeneratedTask, Task } from "@/types/api";
+import { createAiModels, type AiModels } from "./providers";
 
 /** Nombre de tâches similaires injectées dans le contexte du LLM */
 const SIMILAR_TASKS_COUNT = 5;
@@ -33,22 +35,24 @@ export class AiGenerationError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    /** Erreur d'origine du fournisseur, gardée pour le journal serveur (jamais envoyée au client) */
+    public readonly cause?: unknown,
   ) {
     super(message);
     this.name = "AiGenerationError";
   }
 }
 
-/** Lit la clé API côté serveur ; erreur explicite si elle n'est pas configurée */
-function getMistralApiKey(): string {
-  const apiKey = process.env.MISTRAL_API_KEY;
-  if (!apiKey) {
+/** Modèles du fournisseur configuré ; erreur explicite si la clé API est absente */
+function getAiModels(): AiModels {
+  const models = createAiModels();
+  if (!models) {
     throw new AiGenerationError(
       "La génération par IA n'est pas configurée sur le serveur (clé API manquante).",
       500,
     );
   }
-  return apiKey;
+  return models;
 }
 
 /* ---------- Étape 1 : chargement ---------- */
@@ -74,16 +78,17 @@ export function tasksToDocuments(tasks: Task[]): Document[] {
 export async function retrieveSimilarTasks(
   prompt: string,
   tasks: Task[],
-  apiKey: string,
+  embedModel: BaseEmbedding,
 ): Promise<string> {
   if (tasks.length === 0) return "Aucune tâche existante dans ce projet.";
 
-  // Modèle d'embedding Mistral : transforme un texte en vecteur de nombres
-  Settings.embedModel = new MistralAIEmbedding({ apiKey });
-
-  const index = await VectorStoreIndex.fromDocuments(tasksToDocuments(tasks));
-  const retriever = index.asRetriever({ similarityTopK: SIMILAR_TASKS_COUNT });
-  const results = await retriever.retrieve({ query: prompt });
+  // Le modèle d'embedding transforme chaque texte (tâches et prompt) en vecteur de nombres.
+  // Settings.withEmbedModel le limite à cet appel : pas de réglage global partagé entre requêtes.
+  const results = await Settings.withEmbedModel(embedModel, async () => {
+    const index = await VectorStoreIndex.fromDocuments(tasksToDocuments(tasks));
+    const retriever = index.asRetriever({ similarityTopK: SIMILAR_TASKS_COUNT });
+    return retriever.retrieve({ query: prompt });
+  });
 
   return results
     .map(({ node }, i) => `${i + 1}. ${node.getContent(MetadataMode.LLM)}`)
@@ -171,26 +176,56 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-/** Traduit les erreurs de l'API Mistral en messages compréhensibles */
+/** Vrai pour une indisponibilité passagère du fournisseur (modèle surchargé, 503) */
+function isTemporaryError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /\b(500|503)\b|UNAVAILABLE|overloaded|try again later/i.test(message);
+}
+
+/** Relance une seule fois, après une courte pause, si l'erreur est passagère */
+async function retryOnceIfTemporary<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (!isTemporaryError(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return fn();
+  }
+}
+
+/** Traduit les erreurs de l'API (Gemini ou Mistral) en messages compréhensibles */
 function toAiGenerationError(error: unknown): AiGenerationError {
   if (error instanceof AiGenerationError) return error;
   const message = error instanceof Error ? error.message : String(error);
   // 429 = trop de requêtes ; 402 = budget/abonnement épuisé ou non configuré
-  if (/\b(429|402)\b|rate limit|quota|capacity|subscription|budget/i.test(message)) {
+  // Gemini : RESOURCE_EXHAUSTED ; Mistral : 402 (pas de crédit) ou 429
+  if (
+    /\b(429|402)\b|rate limit|quota|capacity|subscription|budget|RESOURCE_EXHAUSTED/i.test(
+      message,
+    )
+  ) {
     return new AiGenerationError(
       "Le quota de l'IA est atteint pour le moment. Réessayez dans quelques minutes.",
       429,
+      error,
     );
   }
-  if (/401|unauthori[sz]ed/i.test(message)) {
+  // Gemini : API_KEY_INVALID / PERMISSION_DENIED ; Mistral : 401
+  if (
+    /\b(401|403)\b|unauthori[sz]ed|API_KEY_INVALID|API key not valid|PERMISSION_DENIED/i.test(
+      message,
+    )
+  ) {
     return new AiGenerationError(
       "La clé API de l'IA est invalide (configuration serveur).",
       502,
+      error,
     );
   }
   return new AiGenerationError(
     "Le service d'IA est indisponible pour le moment. Réessayez plus tard.",
     503,
+    error,
   );
 }
 
@@ -205,24 +240,21 @@ export async function generateTasks(
   projectName: string,
   existingTasks: Task[],
 ): Promise<GeneratedTask[]> {
-  const apiKey = getMistralApiKey();
+  const { llm, embedModel } = getAiModels();
 
   try {
     return await withTimeout(
       (async () => {
-        const context = await retrieveSimilarTasks(prompt, existingTasks, apiKey);
+        const context = await retrieveSimilarTasks(prompt, existingTasks, embedModel);
 
-        const llm = new MistralAI({
-          apiKey,
-          model: "mistral-small-latest",
-          temperature: 0.3,
-        });
-        const response = await llm.chat({
-          messages: [
-            { role: "system", content: buildSystemPrompt() },
-            { role: "user", content: buildUserPrompt(prompt, projectName, context) },
-          ],
-        });
+        const response = await retryOnceIfTemporary(() =>
+          llm.chat({
+            messages: [
+              { role: "system", content: buildSystemPrompt() },
+              { role: "user", content: buildUserPrompt(prompt, projectName, context) },
+            ],
+          }),
+        );
 
         const tasks = parseGeneratedTasks(String(response.message.content));
         if (tasks.length === 0) {

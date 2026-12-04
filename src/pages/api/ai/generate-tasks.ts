@@ -75,8 +75,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       error instanceof AiGenerationError
         ? error
         : new AiGenerationError("Erreur inattendue lors de la génération.", 500);
-    // Journal côté serveur uniquement (jamais la clé, seulement le message)
-    console.error("[IA] génération de tâches :", aiError.message);
+    // Journal côté serveur uniquement : message affiché + cause d'origine (jamais la clé)
+    const cause = aiError.cause instanceof Error ? aiError.cause.message : aiError.cause;
+    console.error(
+      "[IA] génération de tâches :",
+      aiError.message,
+      cause ? `| cause : ${String(cause).slice(0, 300)}` : "",
+    );
     return res.status(aiError.status).json({ success: false, message: aiError.message });
   }
 }

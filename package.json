@@ -10,6 +10,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@llamaindex/google": "0.4.1",
     "@llamaindex/mistral": "0.1.23",
     "cookie": "1.1.1",
     "llamaindex": "0.12.1",
